@@ -130,7 +130,7 @@ fun MonitorScreen() {
     }
 }
 
-@Composable
+@androidx.compose.runtime.Composable
 fun MetricCard(label: String, value: Double?) {
     Card(
         modifier = Modifier.fillMaxWidth()
