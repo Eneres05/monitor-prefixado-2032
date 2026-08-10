@@ -1,0 +1,67 @@
+name: Gerar APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Android SDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Corrigir pequeno detalhe do código
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("app/src/main/kotlin/br/com/monitor/prefixado2032/MainActivity.kt")
+          s = p.read_text()
+
+          s = s.replace(
+              'fun MetricCard(label: String, value: Double?) {',
+              '@Composable\nfun MetricCard(label: String, value: Double?) {'
+          )
+
+          s = s.replace(
+              'Card(Modifier.weight(1f)) {',
+              'Card(Modifier.fillMaxWidth()) {'
+          )
+
+          p.write_text(s)
+          PY
+
+      - name: Compilar APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Monitor-Prefixado-2032
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
