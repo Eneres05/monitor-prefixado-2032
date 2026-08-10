@@ -132,10 +132,22 @@ fun MonitorScreen() {
 
 @Composable
 fun MetricCard(label: String, value: Double?) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(10.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium)
-            Text(value?.let { "%.2f%%".format(it).replace(".", ",") } ?: "--")
+    Card(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium
+            )
+
+            Text(
+                text = value?.let {
+                    "%.2f%%".format(it).replace(".", ",")
+                } ?: "--"
+            )
         }
     }
 }
