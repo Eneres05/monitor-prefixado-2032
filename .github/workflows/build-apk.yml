@@ -35,27 +35,6 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Corrigir pequeno detalhe do código
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          p = Path("app/src/main/kotlin/br/com/monitor/prefixado2032/MainActivity.kt")
-          s = p.read_text()
-
-          s = s.replace(
-              'fun MetricCard(label: String, value: Double?) {',
-              '@Composable\nfun MetricCard(label: String, value: Double?) {'
-          )
-
-          s = s.replace(
-              'Card(Modifier.weight(1f)) {',
-              'Card(Modifier.fillMaxWidth()) {'
-          )
-
-          p.write_text(s)
-          PY
-
       - name: Compilar APK
         run: gradle assembleDebug --no-daemon
 
