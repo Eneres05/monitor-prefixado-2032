@@ -38,9 +38,40 @@ jobs:
       - name: Compilar Release
         run: gradle assembleRelease --no-daemon
 
-      - name: Disponibilizar APK
+      - name: Preparar chave de assinatura
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > release-keystore.jks
+
+      - name: Alinhar APK
+        run: |
+          $ANDROID_HOME/build-tools/35.0.0/zipalign \
+            -f -v 4 \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app-release-aligned.apk
+
+      - name: Assinar APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          $ANDROID_HOME/build-tools/35.0.0/apksigner sign \
+            --ks release-keystore.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out app-release-signed.apk \
+            app-release-aligned.apk
+
+      - name: Verificar assinatura
+        run: |
+          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose app-release-signed.apk
+
+      - name: Disponibilizar APK assinado
         uses: actions/upload-artifact@v4
         with:
-          name: Monitor-Prefixado-2032-Release
-          path: app/build/outputs/apk/release/*-release*.apk
+          name: Monitor-Prefixado-2032-Release-Assinado
+          path: app-release-signed.apk
           if-no-files-found: error
